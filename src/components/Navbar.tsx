@@ -6,6 +6,7 @@ import AuthModalLogin from './AuthModalLogin';
 import UserProfileLogin from './UserProfileLogin';
 import InfoModalLogin from './InfoModalLogin';
 import { useLanguage, type Language } from './LanguageProvider';
+import { CIUDADES_COLOMBIA } from '@/data/ciudades';
 
 interface NavbarProps {
   currentCity?: string;
@@ -30,15 +31,8 @@ const aboutInfoData: Record<string, { title: string; content: string }> = {
   }
 };
 
-const CIUDADES_LISTA = [
-  "Amazonas", "Barranquilla", "Bogotá", "Boyacá", "Cali", "Cartagena", 
-  "Chocó", "Guajira", "Medellín", "Pasto", "Pereira", "San Andrés", 
-  "Santa Marta", "Valledupar"
-];
-
 const SERVICIOS_LISTA = [
-  "Hoteles", "Rbnb", "Hostal", "Museos", "Parques", "Teatros", 
-  "Restaurantes", "Comidas Recomendadas", "Sitios Geniales", "Sitios Históricos"
+  "Sitios históricos", "Eventos", "Atracciones", "Gastronomía", "Alojamiento", "Fuga aventurera"
 ];
 
 export default function Navbar({ currentCity = "Bogotá" }: NavbarProps) {
@@ -81,13 +75,13 @@ export default function Navbar({ currentCity = "Bogotá" }: NavbarProps) {
 
   const seleccionarCiudadNavbar = (ciudad: string) => {
     window.dispatchEvent(new CustomEvent('ir-a-sesion4', { 
-      detail: { ciudad: ciudad.toUpperCase(), servicio: null } 
+      detail: { ciudad, servicio: null } 
     }));
   };
 
   const seleccionarServicioNavbar = (servicio: string) => {
     window.dispatchEvent(new CustomEvent('ir-a-sesion4', { 
-      detail: { ciudad: currentCity.toUpperCase(), servicio: servicio.toUpperCase() } 
+      detail: { ciudad: currentCity, servicio: servicio.toUpperCase() } 
     }));
   };
 
@@ -115,7 +109,19 @@ export default function Navbar({ currentCity = "Bogotá" }: NavbarProps) {
         <div className="flex-initial">
           <Link href="/" onClick={irAInicio} className="flex items-center gap-2 cursor-pointer select-none">
             <span className="text-xl font-black tracking-tighter text-white">
-              VIAJA<span className="text-[#ffee00] drop-shadow-[0_0_10px_rgba(255,238,0,0.6)]">COLOMBIA</span>
+              <span
+                style={{
+                  backgroundImage: 'linear-gradient(to bottom, #FCD116 0%, #FCD116 40%, #003893 40%, #003893 65%, #E8112D 65%, #E8112D 100%)',
+                  backgroundClip: 'text',
+                  WebkitBackgroundClip: 'text',
+                  color: 'transparent',
+                  WebkitTextStroke: '1px #ffee00',
+                  paintOrder: 'stroke fill',
+                } as React.CSSProperties}
+              >
+                VIAJA
+              </span>
+              <span className="text-[#ffee00] drop-shadow-[0_0_10px_rgba(255,238,0,0.6)]">COLOMBIA</span>
             </span>
           </Link>
         </div>
@@ -134,13 +140,13 @@ export default function Navbar({ currentCity = "Bogotá" }: NavbarProps) {
             </button>
             <div className="absolute top-full left-1/2 -translate-x-1/2 hidden group-hover:block pt-3">
               <ul className="bg-zinc-800/95 backdrop-blur-2xl border border-zinc-700/65 rounded-2xl p-4 min-w-[200px] max-h-[380px] overflow-y-auto shadow-2xl space-y-1">
-                {CIUDADES_LISTA.map((ciudad) => (
+                {CIUDADES_COLOMBIA.map(({ id, nombre }) => (
                   <li 
-                    key={ciudad} 
-                    onClick={() => seleccionarCiudadNavbar(ciudad)}
+                    key={id} 
+                    onClick={() => seleccionarCiudadNavbar(nombre)}
                     className="text-white/80 hover:text-[#ffee00] hover:bg-zinc-700/50 p-2 rounded-lg text-[11px] font-bold uppercase tracking-wider cursor-pointer transition-all"
                   >
-                    {ciudad}
+                    {nombre}
                   </li>
                 ))}
               </ul>
@@ -150,7 +156,7 @@ export default function Navbar({ currentCity = "Bogotá" }: NavbarProps) {
           {/* Servicios */}
           <div className="group relative py-2">
             <button className="hover:text-[#ffee00] hover:drop-shadow-[0_0_8px_rgba(255,238,0,0.6)] flex items-center gap-1 cursor-pointer transition-all outline-none">
-              {t('SERVICIOS')} <ChevronDown size={13} className="group-hover:rotate-180 transition-transform opacity-60" />
+              {t('VISITA')} <ChevronDown size={13} className="group-hover:rotate-180 transition-transform opacity-60" />
             </button>
             <div className="absolute top-full left-1/2 -translate-x-1/2 hidden group-hover:block pt-3">
               <ul className="bg-zinc-800/95 backdrop-blur-2xl border border-zinc-700/65 rounded-2xl p-4 min-w-[200px] max-h-[380px] overflow-y-auto shadow-2xl space-y-1">

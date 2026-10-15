@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { useLanguage } from './LanguageProvider';
+import { CIUDADES_COLOMBIA } from '@/data/ciudades';
 
 interface HeroSlide {
   id: string;
@@ -10,7 +12,7 @@ interface HeroSlide {
   imagenesHero: string[];
 }
 
-const HERO_SLIDES: HeroSlide[] = [
+const REGION_SLIDES: HeroSlide[] = [
   {
     id: "amazonas",
     nombre: "AMAZONAS",
@@ -151,24 +153,52 @@ const HERO_SLIDES: HeroSlide[] = [
   }
 ];
 
+const REGION_SLIDES_BY_ID = new Map(REGION_SLIDES.map((slide) => [slide.id, slide]));
+
+const HERO_SLIDES: HeroSlide[] = CIUDADES_COLOMBIA.map((city) => {
+  const regionSlide = REGION_SLIDES_BY_ID.get(city.regionId) || REGION_SLIDES[0];
+
+  return {
+    id: city.id,
+    nombre: city.nombre,
+    descripcionHero: `Descubre ${city.nombre} y vive su esencia.`,
+    imagenesHero: regionSlide.imagenesHero,
+  };
+});
+
 interface ServicioCategoria {
   id: string;
   nombre: string;
   imagen: string;
 }
 
+const getOptimizedImageUrl = (url: string, width: number, height?: number) => {
+  if (!url) return '';
+
+  try {
+    const parsed = new URL(url);
+    parsed.searchParams.set('auto', 'compress');
+    parsed.searchParams.set('cs', 'tinysrgb');
+    parsed.searchParams.set('w', String(width));
+
+    if (height) {
+      parsed.searchParams.set('h', String(height));
+      parsed.searchParams.set('fit', 'crop');
+    }
+
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+};
+
 const SERVICIOS_CATEGORIAS: ServicioCategoria[] = [
-  { id: "s1", nombre: "HOTELES", imagen: "https://images.pexels.com/photos/33125906/pexels-photo-33125906.jpeg" },
-  { id: "s2", nombre: "RBNB", imagen: "https://images.pexels.com/photos/18801079/pexels-photo-18801079.jpeg" },
-  { id: "s3", nombre: "HOSTAL", imagen: "https://images.pexels.com/photos/11063553/pexels-photo-11063553.jpeg" },
-  { id: "s4", nombre: "GLAMPLING", imagen: "https://images.pexels.com/photos/14106950/pexels-photo-14106950.jpeg" },
-  { id: "s5", nombre: "MUSEOS", imagen: "https://images.pexels.com/photos/3779198/pexels-photo-3779198.jpeg" },
-  { id: "s6", nombre: "PARQUES", imagen: "https://images.pexels.com/photos/38500394/pexels-photo-38500394.jpeg" },
-  { id: "s7", nombre: "TEATROS", imagen: "https://images.pexels.com/photos/33126408/pexels-photo-33126408.jpeg" },
-  { id: "s8", nombre: "RESTAURANTES", imagen: "https://images.pexels.com/photos/6763282/pexels-photo-6763282.jpeg" },
-  { id: "s9", nombre: "COMIDAS RECOMENDADAS", imagen: "https://images.pexels.com/photos/25217362/pexels-photo-25217362.jpeg" },
-  { id: "s10", nombre: "SITIOS GENIALES", imagen: "https://images.pexels.com/photos/17499904/pexels-photo-17499904.jpeg" },
-  { id: "s11", nombre: "SITIOS HISTÓRICOS", imagen: "https://images.pexels.com/photos/13767911/pexels-photo-13767911.jpeg" },
+  { id: "sitios-historicos", nombre: "SITIOS HISTÓRICOS", imagen: "https://images.pexels.com/photos/13767911/pexels-photo-13767911.jpeg" },
+  { id: "eventos", nombre: "EVENTOS", imagen: "https://images.pexels.com/photos/33126408/pexels-photo-33126408.jpeg" },
+  { id: "atracciones", nombre: "ATRACCIONES", imagen: "https://images.pexels.com/photos/17499904/pexels-photo-17499904.jpeg" },
+  { id: "gastronomia", nombre: "GASTRONOMÍA", imagen: "https://images.pexels.com/photos/25217362/pexels-photo-25217362.jpeg" },
+  { id: "alojamiento", nombre: "ALOJAMIENTO", imagen: "https://images.pexels.com/photos/33125906/pexels-photo-33125906.jpeg" },
+  { id: "fuga-aventurera", nombre: "FUGA AVENTURERA", imagen: "https://images.pexels.com/photos/14106950/pexels-photo-14106950.jpeg" },
 ];
 
 export default function HeroCarousel() {
@@ -179,6 +209,24 @@ export default function HeroCarousel() {
   const [imgIndex, setImgIndex] = useState(0);
   const [estaRotando, setEstaRotando] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const imageCacheRef = useRef<Record<string, HTMLImageElement>>({});
+
+  const preloadImage = (url: string) => {
+    if (!url || imageCacheRef.current[url] || typeof window === 'undefined') return;
+
+    const img = new window.Image();
+    img.src = getOptimizedImageUrl(url, 1600, 900);
+    imageCacheRef.current[url] = img;
+  };
+
+  useEffect(() => {
+    const allImages = [
+      ...HERO_SLIDES.flatMap((slide) => slide.imagenesHero),
+      ...SERVICIOS_CATEGORIAS.map((servicio) => servicio.imagen)
+    ];
+
+    allImages.forEach((url) => preloadImage(url));
+  }, []);
 
   const scroll = (direction: 'left' | 'right') => {
     if (scrollContainerRef.current) {
@@ -218,7 +266,17 @@ export default function HeroCarousel() {
     }));
   };
 
-  const imagenFondoActual = slideActivo?.imagenesHero?.[imgIndex] || slideActivo?.imagenesHero?.[0] || '';
+  const imagenFondoActual = getOptimizedImageUrl(
+    slideActivo?.imagenesHero?.[imgIndex] || slideActivo?.imagenesHero?.[0] || '',
+    1600,
+    900
+  );
+
+  const cityHeroClass =
+    'text-5xl md:text-8xl font-black italic uppercase text-[#ffee00] drop-shadow-md leading-none tracking-tight';
+
+  const servicioHeroClass =
+    'text-4xl md:text-7xl font-black italic uppercase text-white drop-shadow-md leading-none tracking-tight';
 
  return (
     <div className="w-full px-4 md:px-12 mt-28 mb-2"> 
@@ -227,20 +285,25 @@ export default function HeroCarousel() {
       <div 
         className="relative min-h-[70vh] w-full flex flex-col justify-between px-6 md:px-20 pt-26 pb-20 bg-cover bg-center transition-all duration-700 rounded-3xl shadow-2xl overflow-visible"
         style={{ 
-          backgroundImage: `linear-gradient(to bottom, rgba(9,9,11,0.4), rgba(9,9,11,0.85)), url(${imagenFondoActual})` 
+          backgroundImage: `linear-gradient(to bottom, rgba(9,9,11,0.4), rgba(9,9,11,0.85)), url(${imagenFondoActual})`,
+          transition: 'background-image 120ms ease-in-out'
         }}
       >
         {/* Textos dentro del recuadro */}
         <div className="space-y-2 max-w-xl z-20 mt-2">
-          <span className="text-[#ffee00] drop-shadow-[0_0_8px_rgba(255,238,0,0.6)] text-sm md:text-base font-black tracking-[0.25em] uppercase block">
+          <h1 className={cityHeroClass}>
             {t(ciudadSeleccionada)}
-          </span>
-          <h1 className="text-5xl md:text-7xl font-black italic uppercase text-white drop-shadow-md">
-            {t(slideActivo.nombre)}
           </h1>
+
           <p className="text-white/90 text-sm md:text-base italic border-l-2 border-[#ffee00] pl-3 max-w-md pt-1 drop-shadow">
             {t(slideActivo.descripcionHero)}
           </p>
+
+          {fase === 'servicios' && (
+            <div className="mt-1">
+              <p className={servicioHeroClass}>{t(slideActivo.nombre)}</p>
+            </div>
+          )}
           
           <button 
             onClick={() => handleIrASesion4(fase === 'servicios' ? slideActivo.nombre : undefined)}
@@ -263,11 +326,12 @@ export default function HeroCarousel() {
             ref={scrollContainerRef}
             className="flex gap-4 overflow-x-auto py-2 scrollbar-none justify-start items-center"
           >
-            {(fase === 'ciudades' ? HERO_SLIDES : SERVICIOS_CATEGORIAS).map((item) => {
+            {(fase === 'ciudades' ? HERO_SLIDES : SERVICIOS_CATEGORIAS).map((item, index) => {
               const esSlide = 'imagenesHero' in item;
               const itemSlide = esSlide ? (item as HeroSlide) : null;
               const itemServicio = !esSlide ? (item as ServicioCategoria) : null;
               const imagenUrl = itemSlide ? itemSlide.imagenesHero[0] : itemServicio?.imagen;
+              const imagenOptimizadas = getOptimizedImageUrl(imagenUrl || '', 440, 660);
 
               return (
                 <div
@@ -275,9 +339,11 @@ export default function HeroCarousel() {
                   onMouseEnter={() => {
                     setEstaRotando(true);
                     if (itemSlide) {
+                      preloadImage(itemSlide.imagenesHero[0]);
                       setSlideActivo(itemSlide);
                       setImgIndex(0);
                     } else if (itemServicio) {
+                      preloadImage(itemServicio.imagen);
                       setSlideActivo({
                         ...slideActivo,
                         nombre: itemServicio.nombre,
@@ -304,19 +370,15 @@ export default function HeroCarousel() {
                   style={{ width: '130px', minWidth: '130px', height: '210px' }}
                   className="rounded-2xl cursor-pointer border-2 border-transparent hover:border-[#ffee00] hover:shadow-[0_0_12px_rgba(255,238,0,0.6)] transition-all duration-300 relative overflow-hidden shadow-2xl hover:scale-105 shrink-0 bg-zinc-900"
                 >
-                  <img 
-                    src={imagenUrl} 
+                  <Image
+                    src={imagenOptimizadas || '/'}
                     alt={t(item.nombre)}
-                    loading="eager"
-                    decoding="async"
-                    style={{ 
-                      position: 'absolute', 
-                      top: 0, 
-                      left: 0, 
-                      width: '130px', 
-                      height: '210px', 
-                      objectFit: 'cover' 
-                    }}
+                    fill
+                    sizes="130px"
+                    priority={index === 0}
+                    loading={index === 0 ? 'eager' : 'lazy'}
+                    quality={75}
+                    className="object-cover"
                   />
                   <div 
                     style={{ 
@@ -327,7 +389,7 @@ export default function HeroCarousel() {
                     }} 
                   />
                   <div style={{ position: 'absolute', bottom: '12px', left: '12px', right: '12px', zIndex: 10 }}>
-                    <h4 className="text-[11px] font-black uppercase text-white truncate drop-shadow-md">{t(item.nombre)}</h4>
+                    <h4 className="text-[10px] md:text-[11px] font-bold uppercase text-white/95 truncate drop-shadow-md tracking-[0.12em]">{t(item.nombre)}</h4>
                   </div>
                 </div>
               );

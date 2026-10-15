@@ -1,54 +1,16 @@
 'use client';
 import { useState, useEffect } from 'react';
 import Navbar from '@/components/Navbar';
-import { filterServicesByCategory, normalizeCatalogValue } from '@/lib/serviceFilters';
 import HeroCarousel from '@/components/HeroCarousel';
 import FiltersSesion3 from '@/components/FiltersSesion3';
 import CarouselSession3 from '@/components/CarouselSession3';
-import FiltersSesion4 from '@/components/FiltersSesion4'; 
-import TargetSesion4 from '@/components/TargetSesion4';
 import Session5 from '@/components/Session5';
 import LoginModal from '@/components/AuthModalLogin';
-
-import bogotaData from '@/data/servicios.json/Bogota.json';
-
-interface ServiceItem {
-  id: number;
-  name: string;
-  category: string;
-  tag: string;
-  images: string[];
-  link: string;
-}
 
 export default function Page() {
   const [radius, setRadius] = useState<string>("3 KM");
   const [selectedCity, setSelectedCity] = useState<string>("Bogotá");
-
-  const [activeService, setActiveService] = useState<string>("");
-  const [hasSearched, setHasSearched] = useState<boolean>(false);
-  const [imageIndices, setImageIndices] = useState<Record<number, number>>({});
-  const [transportOpenId, setTransportOpenId] = useState<number | null>(null);
-
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
-
-  const [hGuests, setHGuests] = useState<number>(2);
-  const [hPriceMin, setHPriceMin] = useState<number>(50000);
-  const [hPriceMax, setHPriceMax] = useState<number>(500000);
-  const [hSpaPool, setHSpaPool] = useState<boolean>(false);
-  const [hTopRated, setHTopRated] = useState<boolean>(false);
-  const [hPets, setHPets] = useState<boolean>(false);
-  const [hAc, setHAc] = useState<boolean>(false);
-  const [hParking, setHParking] = useState<boolean>(false);
-
-  const [cOpen, setCOpen] = useState<boolean>(false);
-  const [cFree, setCFree] = useState<boolean>(false);
-
-  const [rSubFilters, setRSubFilters] = useState<Set<string>>(new Set(['todos']));
-  const [rCountries, setRCountries] = useState<Set<string>>(new Set(['todos']));
-  const [rThemes, setRThemes] = useState<Set<string>>(new Set(['todos']));
-  const [fastFoodTypes, setFastFoodTypes] = useState<Set<string>>(new Set(['todos']));
-  const [geniusCategory, setGeniusCategory] = useState<string>('recomendaciones');
 
   useEffect(() => {
     const handleOpenLogin = () => setIsLoginModalOpen(true);
@@ -58,12 +20,8 @@ export default function Page() {
       if (customEvent.detail?.ciudad) {
         setSelectedCity(customEvent.detail.ciudad);
       }
-      if (customEvent.detail?.servicio !== undefined) {
-        setActiveService(customEvent.detail.servicio || "");
-        setHasSearched(true);
-      }
-      
-      const targetElement = document.getElementById('sesion-4-tarjetas') || document.getElementById('sesion-4-filtros');
+
+      const targetElement = document.getElementById('explorador-fugas');
       if (targetElement) {
         targetElement.scrollIntoView({ behavior: 'smooth' });
       } else {
@@ -98,37 +56,6 @@ export default function Page() {
     };
   }, []);
 
-  const getCityServices = (): ServiceItem[] => {
-    if (normalizeCatalogValue(selectedCity) !== 'bogota') return [];
-
-    const items = bogotaData.services as Array<Record<string, unknown>>;
-
-    const defaultImages = [
-      "https://images.unsplash.com/photo-1566073771259-6a8506099945?q=80&w=1920&h=1080&fit=crop",
-      "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=1920&h=1080&fit=crop"
-    ];
-
-    return items.map((item, index) => ({
-      id: index + 1,
-      name: String(item.name || 'Lugar sin nombre'),
-      category: String(item.category || ''),
-      tag: `${String(item.category || '')} ${String(item.tag || '')}`,
-      images: Array.isArray(item.images) && item.images.length > 0 && typeof item.images[0] === 'string' && item.images[0].startsWith('http')
-        ? (item.images as string[]) 
-        : defaultImages,
-      link: String(item.link || '#')
-    }));
-  };
-
-  const allServicesData = getCityServices();
-  
-  const filteredServices = filterServicesByCategory(allServicesData, activeService);
-
-  const nextImage = (id: number, totalImages: number, e: React.MouseEvent<HTMLButtonElement>) => {
-    e.stopPropagation();
-    setImageIndices(prev => ({ ...prev, [id]: ((prev[id] || 0) + 1) % totalImages }));
-  };
-
   return (
     <main className="min-h-screen bg-white text-black flex flex-col items-center overflow-y-auto">
       <Navbar currentCity={selectedCity} />
@@ -142,68 +69,8 @@ export default function Page() {
           selectedCity={selectedCity}
           onCityChange={setSelectedCity}
         />
-        <CarouselSession3 
-          selectedCity={selectedCity} 
-          onNavigateToSession4={() => {
-            setHasSearched(true);
-            const targetEl = document.getElementById('sesion-4-tarjetas');
-            targetEl?.scrollIntoView({ behavior: 'smooth' });
-          }} 
-        />
-      </div>
-
-      <div id="sesion-4-filtros" className="w-full flex flex-col md:flex-row border-none shadow-none">
-        <FiltersSesion4 
-          selectedCity={selectedCity}
-          setSelectedCity={setSelectedCity}
-          activeService={activeService}
-          setActiveService={setActiveService}
-          setHasSearched={setHasSearched}
-          hGuests={hGuests} 
-          setHGuests={setHGuests}
-          hPriceMin={hPriceMin} 
-          setHPriceMin={setHPriceMin}
-          hPriceMax={hPriceMax} 
-          setHPriceMax={setHPriceMax}
-          hSpaPool={hSpaPool} 
-          setHSpaPool={setHSpaPool}
-          hTopRated={hTopRated} 
-          setHTopRated={setHTopRated}
-          hPets={hPets} 
-          setHPets={setHPets}
-          hAc={hAc} 
-          setHAc={setHAc}
-          hParking={hParking} 
-          setHParking={setHParking}
-          cOpen={cOpen}
-          setCOpen={setCOpen}
-          cFree={cFree}
-          setCFree={setCFree}
-          rSubFilters={rSubFilters} 
-          setRSubFilters={setRSubFilters}
-          rCountries={rCountries} 
-          setRCountries={setRCountries}
-          rThemes={rThemes} 
-          setRThemes={setRThemes}
-          fastFoodTypes={fastFoodTypes} 
-          setFastFoodTypes={setFastFoodTypes}
-          geniusCategory={geniusCategory}
-          setGeniusCategory={setGeniusCategory}
-        />
-        <div id="sesion-4-tarjetas" className="w-full">
-          <TargetSesion4 
-            hasSearched={hasSearched}
-            setHasSearched={setHasSearched}
-            selectedCity={selectedCity}
-            activeService={activeService}
-            filteredServices={filteredServices}
-            allServicesList={allServicesData}
-            imageIndices={imageIndices}
-            nextImage={nextImage}
-            transportOpenId={transportOpenId}
-            setTransportOpenId={setTransportOpenId}
-            onResetSearch={() => { setActiveService(""); setHasSearched(false); }}
-          />
+        <div id="explorador-fugas" className="w-full flex flex-col items-center">
+          <CarouselSession3 selectedCity={selectedCity} />
         </div>
       </div>
 

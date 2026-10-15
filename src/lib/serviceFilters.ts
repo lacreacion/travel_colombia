@@ -4,16 +4,21 @@ export interface CategorizedService {
 }
 
 const CATEGORY_ALIASES: Record<string, string[]> = {
-  hotel: ['hotel', 'hoteles'],
+  hotel: ['hotel', 'hoteles', 'alojamiento', 'lodging'],
   airbnb: ['airbnb', 'rbnb'],
   hostal: ['hostal', 'hostales'],
-  restaurante: ['restaurante', 'restaurantes'],
+  restaurante: ['restaurante', 'restaurantes', 'gastronomia', 'gastronomy'],
   comida_rapida: ['comida_rapida', 'comidas_recomendadas', 'comida'],
   museo: ['museo', 'museos'],
   parque: ['parque', 'parques'],
   teatro: ['teatro', 'teatros'],
   sitios_historicos: ['sitios_historicos', 'historico', 'sitios_historicos'],
   geniales: ['genial', 'geniales', 'sitios_geniales'],
+  eventos: ['evento', 'eventos', 'teatro', 'teatros', 'concierto', 'conciertos'],
+  atracciones: ['atraccion', 'atracciones', 'genial', 'geniales', 'museo', 'museos', 'parque', 'parques', 'sitios_historicos'],
+  gastronomia: ['gastronomia', 'restaurante', 'restaurantes', 'comida', 'comida_rapida', 'comidas_recomendadas'],
+  alojamiento: ['alojamiento', 'hotel', 'hoteles', 'airbnb', 'rbnb', 'hostal', 'hostales', 'glamping'],
+  fuga_aventurera: ['aventura', 'aventurera', 'escapada', 'escapadas', 'naturaleza', 'parque', 'parques', 'glamping'],
 };
 
 export function normalizeCatalogValue(value: string): string {

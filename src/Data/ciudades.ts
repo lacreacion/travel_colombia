@@ -17,6 +17,41 @@ export interface Ciudad {
   escapadasCercanas: Escapada[]; 
 }
 
+export const CIUDADES_COLOMBIA = [
+  { id: "arauca", nombre: "Arauca", regionId: "guajira" },
+  { id: "armenia", nombre: "Armenia", regionId: "pereira" },
+  { id: "barranquilla", nombre: "Barranquilla", regionId: "barranquilla" },
+  { id: "bogota", nombre: "Bogotá", regionId: "bogota" },
+  { id: "bucaramanga", nombre: "Bucaramanga", regionId: "boyaca" },
+  { id: "cali", nombre: "Cali", regionId: "cali" },
+  { id: "cartagena-de-indias", nombre: "Cartagena de Indias", regionId: "cartagena" },
+  { id: "cucuta", nombre: "Cúcuta", regionId: "guajira" },
+  { id: "florencia", nombre: "Florencia", regionId: "amazonas" },
+  { id: "ibague", nombre: "Ibagué", regionId: "pereira" },
+  { id: "inirida", nombre: "Inírida", regionId: "amazonas" },
+  { id: "leticia", nombre: "Leticia", regionId: "amazonas" },
+  { id: "manizales", nombre: "Manizales", regionId: "pereira" },
+  { id: "medellin", nombre: "Medellín", regionId: "medellin" },
+  { id: "mitu", nombre: "Mitú", regionId: "amazonas" },
+  { id: "mocoa", nombre: "Mocoa", regionId: "amazonas" },
+  { id: "monteria", nombre: "Montería", regionId: "barranquilla" },
+  { id: "neiva", nombre: "Neiva", regionId: "guajira" },
+  { id: "pasto", nombre: "Pasto", regionId: "pasto" },
+  { id: "pereira", nombre: "Pereira", regionId: "pereira" },
+  { id: "popayan", nombre: "Popayán", regionId: "pasto" },
+  { id: "puerto-carreno", nombre: "Puerto Carreño", regionId: "amazonas" },
+  { id: "quibdo", nombre: "Quibdó", regionId: "choco" },
+  { id: "riohacha", nombre: "Riohacha", regionId: "guajira" },
+  { id: "san-andres", nombre: "San Andrés", regionId: "san-andres" },
+  { id: "san-jose-del-guaviare", nombre: "San José del Guaviare", regionId: "amazonas" },
+  { id: "santa-marta", nombre: "Santa Marta", regionId: "santa-marta" },
+  { id: "sincelejo", nombre: "Sincelejo", regionId: "barranquilla" },
+  { id: "tunja", nombre: "Tunja", regionId: "boyaca" },
+  { id: "valledupar", nombre: "Valledupar", regionId: "valledupar" },
+  { id: "villavicencio", nombre: "Villavicencio", regionId: "amazonas" },
+  { id: "yopal", nombre: "Yopal", regionId: "guajira" },
+] as const;
+
 export const LISTA_CIUDADES: Ciudad[] = [
   {
     id: "amazonas",

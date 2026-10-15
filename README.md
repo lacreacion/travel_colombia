@@ -7,7 +7,10 @@ Aplicación web para explorar destinos y servicios turísticos en Colombia.
 1. Instala las dependencias con `npm install`.
 2. Copia `.env.example` a `.env.local` y configura `MONGODB_URI` para una base de datos de desarrollo.
 3. Genera un secreto de sesión con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` y guárdalo como `AUTH_SESSION_SECRET` en `.env.local`. No compartas ni subas ese archivo.
-4. Inicia la aplicación con `npm run dev`.
+4. Configura `ADMIN_EMAIL` y una `ADMIN_PASSWORD` privada de al menos 16 caracteres en `.env.local`. No uses prefijos `NEXT_PUBLIC_` para credenciales.
+5. Inicia la aplicación con `npm run dev` y abre [http://localhost:3000/admin](http://localhost:3000/admin) para gestionar alojamientos y negocios gastronómicos.
+
+El panel administrativo no tiene registro público: las fichas de negocios se administran desde esa cuenta. Los datos del responsable se guardan solo para administración; el catálogo público muestra únicamente negocios publicados y sus datos comerciales.
 
 La base usada por defecto es `Viajando_por_Colombia`; puedes cambiarla con `MONGODB_DATABASE`. Usa una base separada para pruebas.
 El script de usuarios de ejemplo no borra la colección; para ejecutarlo hay que definir `SEED_DEFAULT_PASSWORD` y pasar `--confirm-seed`.
