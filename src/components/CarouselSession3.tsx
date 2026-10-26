@@ -52,7 +52,7 @@ function toggleInList(key: string, item: SavedPlaceItem): string[] {
 
 export default function CarouselSession3({ selectedCity }: Props) {
   const { t } = useLanguage();
-  const [categoriaActivaId, setCategoriaActivaId] = useState<string>(CATEGORIAS_EXPLORADOR[0].id);
+  const [categoriaActivaId, setCategoriaActivaId] = useState<string | null>(null);
   const [subcategoriaActiva, setSubcategoriaActiva] = useState<SubcategoriaExplorador | null>(null);
   const [lugarActivo, setLugarActivo] = useState<LugarExplorador | null>(null);
   const [imagenIndex, setImagenIndex] = useState(0);
@@ -63,7 +63,7 @@ export default function CarouselSession3({ selectedCity }: Props) {
 
   if (ciudadAnterior !== selectedCity) {
     setCiudadAnterior(selectedCity);
-    setCategoriaActivaId(CATEGORIAS_EXPLORADOR[0].id);
+    setCategoriaActivaId(null);
     setSubcategoriaActiva(null);
     setLugarActivo(null);
     setTransporteAbierto(false);
@@ -82,7 +82,16 @@ export default function CarouselSession3({ selectedCity }: Props) {
     return () => document.removeEventListener('keydown', closeOnEscape);
   }, [subcategoriaActiva]);
 
-  const categoriaActiva = CATEGORIAS_EXPLORADOR.find((c) => c.id === categoriaActivaId) ?? CATEGORIAS_EXPLORADOR[0];
+  const categoriaActiva = categoriaActivaId
+    ? CATEGORIAS_EXPLORADOR.find((c) => c.id === categoriaActivaId) ?? null
+    : null;
+
+  const handleCategoriaClick = (id: string) => {
+    setCategoriaActivaId((prev) => (prev === id ? null : id));
+    setSubcategoriaActiva(null);
+    setLugarActivo(null);
+    setTransporteAbierto(false);
+  };
 
   const abrirSubcategoria = (sub: SubcategoriaExplorador) => {
     setSubcategoriaActiva(sub);
@@ -138,7 +147,7 @@ export default function CarouselSession3({ selectedCity }: Props) {
         {CATEGORIAS_EXPLORADOR.map((categoria) => (
           <button
             key={categoria.id}
-            onClick={() => setCategoriaActivaId(categoria.id)}
+            onClick={() => handleCategoriaClick(categoria.id)}
             className={`caja-luz-borde group h-56 rounded-3xl text-left shadow-[0_0_18px_rgba(59,130,246,0.45)] transition-all duration-300 cursor-pointer hover:scale-[1.04] hover:shadow-[0_0_50px_rgba(59,130,246,0.95)] ${
               categoriaActivaId === categoria.id ? 'scale-[1.02] shadow-[0_0_35px_rgba(37,99,235,0.8)]' : ''
             }`}
@@ -159,14 +168,22 @@ export default function CarouselSession3({ selectedCity }: Props) {
         ))}
       </div>
 
-      {/* Nivel 2: subcategorías de la categoría elegida (siempre visibles) */}
-      <div className="mt-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-        <div className="flex items-center justify-between mb-4">
-          <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-700">
-            {t(categoriaActiva.nombre)}
-          </h3>
-        </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+      {/* Nivel 2: subcategorías de la categoría elegida (aparecen solo al dar clic) */}
+      {categoriaActiva && (
+        <div className="mt-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+          <div className="flex items-center justify-between mb-4">
+            <h3 className="text-sm font-black uppercase tracking-[0.2em] text-slate-700">
+              {t(categoriaActiva.nombre)}
+            </h3>
+            <button
+              onClick={() => setCategoriaActivaId(null)}
+              className="text-xs font-bold text-slate-400 hover:text-slate-700 transition-colors cursor-pointer flex items-center gap-1.5 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-full"
+            >
+              <X className="w-3.5 h-3.5" />
+              <span>{t('Cerrar')}</span>
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
             {categoriaActiva.subcategorias.map((sub) => (
               <button
                 key={sub.id}
@@ -188,16 +205,17 @@ export default function CarouselSession3({ selectedCity }: Props) {
               </button>
             ))}
           </div>
-      </div>
+        </div>
+      )}
 
       {/* Nivel 3: ventana con cajas de lugares */}
       {subcategoriaActiva && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-white w-full max-w-4xl rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[86vh]">
-            <div className="px-6 py-4 text-white flex items-center justify-between gap-4 bg-[radial-gradient(circle_at_center,#38bdf8_0%,#2563eb_55%,#1e3a8a_100%)]">
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/70 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="bg-white w-full max-w-4xl rounded-[2rem] shadow-2xl overflow-hidden flex flex-col max-h-[90vh] sm:max-h-[86vh]">
+            <div className="px-4 sm:px-6 py-3.5 sm:py-4 text-white flex items-center justify-between gap-4 bg-[radial-gradient(circle_at_center,#38bdf8_0%,#2563eb_55%,#1e3a8a_100%)]">
               <div>
                 <p className="text-[9px] font-black uppercase tracking-[0.25em] text-white/85">{selectedCity}</p>
-                <h3 className="text-lg md:text-xl font-black uppercase tracking-tight drop-shadow-[0_1px_2px_rgba(15,23,42,0.45)]">{subcategoriaActiva.nombre}</h3>
+                <h3 className="text-base sm:text-lg md:text-xl font-black uppercase tracking-tight drop-shadow-[0_1px_2px_rgba(15,23,42,0.45)]">{subcategoriaActiva.nombre}</h3>
               </div>
               <button
                 onClick={cerrarModal}
@@ -208,7 +226,7 @@ export default function CarouselSession3({ selectedCity }: Props) {
               </button>
             </div>
 
-            <div className="p-5 overflow-y-auto">
+            <div className="p-3.5 sm:p-5 overflow-y-auto">
               {!lugarActivo ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {subcategoriaActiva.lugares.map((lugar) => (
@@ -315,7 +333,7 @@ export default function CarouselSession3({ selectedCity }: Props) {
                       href={rutaUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[10px] font-black uppercase tracking-wide bg-[#c1121f] text-white hover:bg-[#a10f1b] transition-all"
+                      className="col-span-2 sm:col-span-1 flex items-center justify-center gap-1.5 rounded-xl px-3 py-2.5 text-[10px] font-black uppercase tracking-wide bg-[#c1121f] text-white hover:bg-[#a10f1b] transition-all"
                     >
                       <MapPin className="w-3.5 h-3.5" /> {t('Ruta')}
                     </a>

@@ -273,17 +273,17 @@ export default function HeroCarousel() {
   );
 
   const cityHeroClass =
-    'text-5xl md:text-8xl font-black italic uppercase text-[#ffee00] drop-shadow-md leading-none tracking-tight';
+    'text-3xl sm:text-5xl md:text-7xl lg:text-8xl font-black italic uppercase text-[#ffee00] drop-shadow-md leading-none tracking-tight break-words';
 
   const servicioHeroClass =
-    'text-4xl md:text-7xl font-black italic uppercase text-white drop-shadow-md leading-none tracking-tight';
+    'text-2xl sm:text-4xl md:text-6xl lg:text-7xl font-black italic uppercase text-white drop-shadow-md leading-none tracking-tight break-words';
 
  return (
-    <div className="w-full px-4 md:px-12 mt-28 mb-2"> 
+    <div className="w-full px-3 sm:px-6 md:px-12 mt-20 sm:mt-24 md:mt-28 mb-2"> 
       
       {/* Contenedor principal */}
       <div 
-        className="relative min-h-[70vh] w-full flex flex-col justify-between px-6 md:px-20 pt-26 pb-20 bg-cover bg-center transition-all duration-700 rounded-3xl shadow-2xl overflow-visible"
+        className="relative min-h-[65vh] sm:min-h-[70vh] w-full flex flex-col justify-between px-4 sm:px-8 md:px-20 pt-16 sm:pt-24 md:pt-28 pb-20 sm:pb-24 bg-cover bg-center transition-all duration-700 rounded-3xl shadow-2xl overflow-visible"
         style={{ 
           backgroundImage: `linear-gradient(to bottom, rgba(9,9,11,0.4), rgba(9,9,11,0.85)), url(${imagenFondoActual})`,
           transition: 'background-image 120ms ease-in-out'
@@ -314,17 +314,17 @@ export default function HeroCarousel() {
         </div>
 
         {/* Carrusel inferior posicionado para quedar la mitad adentro y la mitad afuera del recuadro */}
-        <div className="absolute -bottom-16 right-6 md:right-16 z-30 flex items-center gap-3 w-auto max-w-[65%]">
+        <div className="absolute -bottom-14 sm:-bottom-16 right-2 sm:right-6 md:right-16 z-30 flex items-center gap-2 sm:gap-3 max-w-[calc(100%-1rem)] sm:max-w-[75%] md:max-w-[65%]">
           <button 
             onClick={() => scroll('left')}
-            className="bg-black/80 hover:bg-[#ffee00] hover:text-black hover:drop-shadow-[0_0_8px_rgba(255,238,0,0.6)] text-white p-3 rounded-full transition-all shrink-0 cursor-pointer border border-white/20 shadow-lg"
+            className="bg-black/80 hover:bg-[#ffee00] hover:text-black hover:drop-shadow-[0_0_8px_rgba(255,238,0,0.6)] text-white p-2.5 sm:p-3 rounded-full transition-all shrink-0 cursor-pointer border border-white/20 shadow-lg text-xs sm:text-base"
           >
             ◀
           </button>
 
           <div 
             ref={scrollContainerRef}
-            className="flex gap-4 overflow-x-auto py-2 scrollbar-none justify-start items-center"
+            className="flex gap-3 sm:gap-4 overflow-x-auto py-2 scrollbar-none justify-start items-center"
           >
             {(fase === 'ciudades' ? HERO_SLIDES : SERVICIOS_CATEGORIAS).map((item, index) => {
               const esSlide = 'imagenesHero' in item;
@@ -367,8 +367,7 @@ export default function HeroCarousel() {
                       handleIrASesion4(itemServicio.nombre);
                     }
                   }}
-                  style={{ width: '130px', minWidth: '130px', height: '210px' }}
-                  className="rounded-2xl cursor-pointer border-2 border-transparent hover:border-[#ffee00] hover:shadow-[0_0_12px_rgba(255,238,0,0.6)] transition-all duration-300 relative overflow-hidden shadow-2xl hover:scale-105 shrink-0 bg-zinc-900"
+                  className="w-[110px] min-w-[110px] h-[175px] sm:w-[130px] sm:min-w-[130px] sm:h-[210px] rounded-2xl cursor-pointer border-2 border-transparent hover:border-[#ffee00] hover:shadow-[0_0_12px_rgba(255,238,0,0.6)] transition-all duration-300 relative overflow-hidden shadow-2xl hover:scale-105 shrink-0 bg-zinc-900"
                 >
                   <Image
                     src={imagenOptimizadas || '/'}
@@ -398,7 +397,7 @@ export default function HeroCarousel() {
 
           <button 
             onClick={() => scroll('right')}
-            className="bg-black/80 hover:bg-[#ffee00] hover:text-black hover:drop-shadow-[0_0_8px_rgba(255,238,0,0.6)] text-white p-3 rounded-full transition-all shrink-0 cursor-pointer border border-white/20 shadow-lg"
+            className="bg-black/80 hover:bg-[#ffee00] hover:text-black hover:drop-shadow-[0_0_8px_rgba(255,238,0,0.6)] text-white p-2.5 sm:p-3 rounded-full transition-all shrink-0 cursor-pointer border border-white/20 shadow-lg text-xs sm:text-base"
           >
             ▶
           </button>

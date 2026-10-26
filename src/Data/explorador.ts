@@ -23,7 +23,7 @@ export interface CategoriaExplorador {
 }
 
 const IMG = {
-  museo: 'https://images.unsplash.com/photo-1565060169194-1425c1f4e66a?auto=format&fit=crop&w=800&q=60',
+  museo: 'https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=800&q=60',
   monumento: 'https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=800&q=60',
   iglesia: 'https://images.unsplash.com/photo-1521295121783-8a321d551ad2?auto=format&fit=crop&w=800&q=60',
   plaza: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=60',

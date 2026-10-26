@@ -4,6 +4,7 @@ import Navbar from '@/components/Navbar';
 import HeroCarousel from '@/components/HeroCarousel';
 import FiltersSesion3 from '@/components/FiltersSesion3';
 import CarouselSession3 from '@/components/CarouselSession3';
+import InteractiveSectionContainer from '@/components/interactive-section/InteractiveSectionContainer';
 import Session5 from '@/components/Session5';
 import LoginModal from '@/components/AuthModalLogin';
 
@@ -62,7 +63,7 @@ export default function Page() {
       
       <HeroCarousel />
 
-      <div className="w-full bg-[#FFFFFF] flex flex-col items-center gap-6 py-12 px-4">
+      <div className="w-full bg-[#FFFFFF] flex flex-col items-center gap-6 py-8 sm:py-12 px-2.5 sm:px-4">
         <FiltersSesion3 
           radius={radius}
           setRadius={setRadius}
@@ -72,6 +73,12 @@ export default function Page() {
         <div id="explorador-fugas" className="w-full flex flex-col items-center">
           <CarouselSession3 selectedCity={selectedCity} />
         </div>
+
+        {/* Nueva sección interactiva: Marquee de ciudades, Categorías "Aquí en [Ciudad]" y Filtros Avanzados */}
+        <InteractiveSectionContainer
+          selectedCity={selectedCity}
+          onCityChange={setSelectedCity}
+        />
       </div>
 
       <div id="sesion-5-contacto" className="w-full">

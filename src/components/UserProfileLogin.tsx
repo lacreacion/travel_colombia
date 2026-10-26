@@ -155,14 +155,14 @@ export default function UserProfileLogin({ isOpen, onClose, currentCity, user, o
       <div className="relative w-full max-w-lg my-8">
 
         {/* Botón de Cierre */}
-        <div className="absolute -top-5 -right-5 z-[999999]">
+        <div className="absolute top-3 right-3 sm:-top-5 sm:-right-5 z-[999999]">
           <button 
             type="button"
             onClick={onClose}
-            className="bg-neutral-900 text-[#fbbf24] hover:bg-white hover:text-black hover:shadow-[0_0_25px_rgba(255,255,255,0.9)] w-12 h-12 rounded-full flex items-center justify-center transition-all duration-200 group cursor-pointer border-2 border-neutral-700 select-none"
+            className="bg-neutral-900 text-[#fbbf24] hover:bg-white hover:text-black hover:shadow-[0_0_25px_rgba(255,255,255,0.9)] w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center transition-all duration-200 group cursor-pointer border-2 border-neutral-700 select-none"
             aria-label={t('Cerrar ventana')}
           >
-            <X size={26} className="stroke-[3] group-hover:rotate-90 transition-transform duration-200" />
+            <X size={22} className="stroke-[3] group-hover:rotate-90 transition-transform duration-200" />
           </button>
         </div>
 
@@ -171,7 +171,7 @@ export default function UserProfileLogin({ isOpen, onClose, currentCity, user, o
           
           <div className="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-amber-600 via-[#fbbf24] to-amber-500 rounded-t-[28px] z-10"></div>
 
-          <div className="p-7 pt-8 max-h-[80vh] overflow-y-auto custom-scrollbar space-y-6">
+          <div className="p-5 sm:p-7 pt-8 max-h-[85vh] sm:max-h-[80vh] overflow-y-auto custom-scrollbar space-y-6">
             
             {/* Encabezado del Perfil */}
             <div className="text-center pb-6 border-b border-neutral-800">

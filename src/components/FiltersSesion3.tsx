@@ -132,27 +132,27 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
   return (
     <>
       {/* Se sustituye -mt-10 por mt-12 para que baje y respete el espacio de las tarjetas de la Sesión 2 */}
-      <div className="w-full max-w-[1350px] mx-auto mt-09 z-40 relative px-6 flex gap-6 items-center">
+      <div className="w-full max-w-[1550px] mx-auto mt-6 md:mt-10 z-40 relative px-3 sm:px-4 lg:px-6 flex flex-col lg:flex-row gap-4 lg:gap-6 items-stretch lg:items-center">
         
         {/* Cápsula 1: Búsqueda rápida */}
-        <div className="w-1/2 bg-[#ebf2ff] rounded-[3rem] px-7 py-4 shadow-xl flex items-center justify-between border border-white/90">
+        <div className="w-full lg:w-1/2 bg-[#ebf2ff] rounded-[2rem] sm:rounded-[3rem] px-5 sm:px-7 py-3.5 sm:py-4 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 border border-white/90">
           <div className="flex items-center gap-3.5">
             <div className="p-2.5 bg-blue-100 text-blue-600 rounded-full shrink-0 shadow-sm">
               <Compass className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-[11px] font-black text-blue-900 uppercase tracking-wide">{t('¿Buscas algo rápido?')}</h3>
+              <h3 className="text-[11px] sm:text-xs font-black text-blue-900 uppercase tracking-wide">{t('¿Buscas algo rápido?')}</h3>
               <p className="text-[9px] text-blue-500 font-bold uppercase tracking-tight whitespace-nowrap mt-0.5">{t('Encuentra lugares recomendados cerca')}</p>
             </div>
           </div>
           
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:w-auto justify-between sm:justify-end">
             <div className="flex bg-white rounded-full p-1 shadow-inner gap-1 shrink-0">
               {['1 KM', '2 KM', '3 KM'].map(km => (
                 <button 
                   key={km} 
                   onClick={() => setRadius(km)} 
-                  className={`px-3 py-1.5 rounded-full text-[9px] font-black transition-all duration-300 cursor-pointer
+                  className={`px-2.5 sm:px-3 py-1.5 rounded-full text-[9px] font-black transition-all duration-300 cursor-pointer
                     ${radius === km 
                       ? 'bg-blue-600 text-white shadow-[0_0_12px_rgba(37,99,235,0.7)]' 
                       : 'text-gray-400 hover:text-blue-600 hover:bg-blue-50'}`}
@@ -164,7 +164,7 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
 
             <button 
               onClick={() => setIsMapModalOpen(true)}
-              className="bg-blue-600 text-white px-4 py-2.5 rounded-full text-[9px] font-black uppercase flex items-center gap-1.5 hover:bg-blue-700 shadow-md shrink-0 transition-transform active:scale-95 whitespace-nowrap cursor-pointer"
+              className="bg-blue-600 text-white px-3.5 sm:px-4 py-2.5 rounded-full text-[9px] font-black uppercase flex items-center gap-1.5 hover:bg-blue-700 shadow-md shrink-0 transition-transform active:scale-95 whitespace-nowrap cursor-pointer"
             >
               <MapPin className="w-3.5 h-3.5"/> {t('Abrir Mapa')}
             </button>
@@ -172,15 +172,15 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
         </div>
 
         {/* Cápsula 2: Destino */}
-        <div className="w-1/2 bg-[#ebf2ff] rounded-[3rem] px-8 py-4 shadow-xl flex items-center justify-between border border-white/90 relative">
+        <div className="w-full lg:w-1/2 bg-[#ebf2ff] rounded-[2rem] sm:rounded-[3rem] px-5 sm:px-8 py-3.5 sm:py-4 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 sm:gap-4 border border-white/90 relative">
           <div>
-            <h3 className="text-[11px] font-black text-blue-900 uppercase tracking-wide">{t('Fuga aventurera')}</h3>
+            <h3 className="text-[11px] sm:text-xs font-black text-blue-900 uppercase tracking-wide">{t('Fuga aventurera')}</h3>
             <p className="text-[9px] text-blue-500 font-bold uppercase tracking-tight whitespace-nowrap mt-0.5">{t('Tu próxima escapada cerca de la ciudad')}</p>
           </div>
           
           <button 
             onClick={() => setIsOpen(!isOpen)} 
-            className="bg-white hover:bg-slate-50 border border-blue-100 text-slate-800 px-5 py-2.5 rounded-full font-black text-[10px] flex items-center gap-3 shadow-sm transition-all min-w-[160px] justify-between shrink-0 cursor-pointer"
+            className="bg-white hover:bg-slate-50 border border-blue-100 text-slate-800 px-4 sm:px-5 py-2.5 rounded-full font-black text-[10px] flex items-center gap-3 shadow-sm transition-all w-full sm:w-auto min-w-[160px] justify-between shrink-0 cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Search className="w-3.5 h-3.5 text-blue-500"/> 
@@ -190,7 +190,7 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
           </button>
 
           {isOpen && (
-            <div className="absolute top-full mt-2 right-0 w-52 max-h-80 overflow-y-auto overscroll-contain bg-white rounded-3xl shadow-2xl p-2 z-[9999] border border-blue-50 animate-in fade-in zoom-in duration-200">
+            <div className="absolute top-full mt-2 left-0 sm:left-auto right-0 w-full sm:w-52 max-h-80 overflow-y-auto overscroll-contain bg-white rounded-3xl shadow-2xl p-2 z-[9999] border border-blue-50 animate-in fade-in zoom-in duration-200">
               {CIUDADES_COLOMBIA.map(({ id, nombre }) => (
                 <button 
                   key={id} 
@@ -208,12 +208,12 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
 
       {/* VENTANA MODAL DEL MAPA */}
       {isMapModalOpen && (
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
-          <div className="bg-[#f6f7fb] w-full max-w-5xl rounded-[2rem] shadow-[0_25px_80px_rgba(15,23,42,0.35)] overflow-hidden border border-slate-200 flex flex-col h-[82vh]">
-            <div className="px-6 py-5 bg-gradient-to-r from-[#0f172a] via-[#1f2937] to-[#111827] text-white">
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/60 backdrop-blur-sm p-3 sm:p-4 animate-in fade-in duration-200">
+          <div className="bg-[#f6f7fb] w-full max-w-5xl rounded-[2rem] shadow-[0_25px_80px_rgba(15,23,42,0.35)] overflow-hidden border border-slate-200 flex flex-col max-h-[92vh] h-[86vh]">
+            <div className="px-5 sm:px-6 py-4 sm:py-5 bg-gradient-to-r from-[#0f172a] via-[#1f2937] to-[#111827] text-white">
               <div className="flex items-start justify-between gap-4">
                 <div>
-                  <h3 className="text-3xl md:text-5xl font-black uppercase tracking-tight text-[#f3c623]">{selectedCity}</h3>
+                  <h3 className="text-2xl sm:text-3xl md:text-5xl font-black uppercase tracking-tight text-[#f3c623]">{selectedCity}</h3>
                 </div>
                 <button
                   onClick={() => setIsMapModalOpen(false)}
@@ -224,8 +224,8 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
               </div>
             </div>
 
-            <div className="flex-1 p-4 md:p-5">
-              <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.65fr] gap-4 h-full">
+            <div className="flex-1 p-3 sm:p-4 md:p-5 overflow-y-auto">
+              <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_0.65fr] gap-4 min-h-full">
                 <div className="rounded-[1.5rem] overflow-hidden bg-slate-100 relative border border-slate-200 shadow-inner">
                   <RouteMapPreview
                     businessName={selectedBusiness.name}
@@ -234,8 +234,8 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
                     onRouteChange={setRouteState}
                   />
 
-                  <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm border border-slate-200 rounded-2xl shadow-xl p-3 z-20">
-                    <div className="flex items-center justify-between gap-3">
+                  <div className="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 bg-white/90 backdrop-blur-sm border border-slate-200 rounded-2xl shadow-xl p-2.5 sm:p-3 z-20">
+                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 sm:gap-3">
                       <div ref={businessPickerRef} className="relative min-w-0">
                         <p className="text-[9px] font-black uppercase tracking-[0.2em] text-[#0057a4]">Ruta desde KFC Quirigua</p>
                         <button
