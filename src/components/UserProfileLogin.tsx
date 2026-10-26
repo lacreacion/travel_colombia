@@ -1,8 +1,31 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { X, User, Mail, CreditCard, Phone, Calendar, LogOut, Bookmark, MapPin, Save, Edit3, Trash2, CheckCircle2 } from 'lucide-react';
+import {
+  X,
+  User,
+  Mail,
+  CreditCard,
+  Phone,
+  Calendar,
+  LogOut,
+  Bookmark,
+  MapPin,
+  Save,
+  Edit3,
+  Trash2,
+  CheckCircle2,
+  Navigation,
+  ExternalLink,
+} from 'lucide-react';
 import { useLanguage } from './LanguageProvider';
+import {
+  getSavedPlaces,
+  getSavedRoutes,
+  removeSavedPlace,
+  removeSavedRoute,
+  type SavedPlaceItem,
+} from '@/lib/savedPlaces';
 
 interface UserProfileLoginProps {
   isOpen: boolean;
@@ -27,6 +50,19 @@ interface UserProfileLoginProps {
   }) => void;
 }
 
+function generateFullRouteUrl(routes: SavedPlaceItem[]): string {
+  if (routes.length === 0) return 'https://www.google.com/maps';
+  if (routes.length === 1) {
+    const q = encodeURIComponent(`${routes[0].title}, ${routes[0].city || 'Colombia'}`);
+    return `https://www.google.com/maps/search/?api=1&query=${q}`;
+  }
+  const origin = encodeURIComponent(`${routes[0].title}, ${routes[0].city || 'Colombia'}`);
+  const destination = encodeURIComponent(`${routes[routes.length - 1].title}, ${routes[routes.length - 1].city || 'Colombia'}`);
+  const middle = routes.slice(1, -1);
+  const waypoints = middle.map((r) => encodeURIComponent(`${r.title}, ${r.city || 'Colombia'}`)).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${destination}${waypoints ? `&waypoints=${waypoints}` : ''}`;
+}
+
 export default function UserProfileLogin({ isOpen, onClose, currentCity, user, onLogout, onUserUpdate }: UserProfileLoginProps) {
   const { t } = useLanguage();
   const [formData, setFormData] = useState({
@@ -48,6 +84,26 @@ export default function UserProfileLogin({ isOpen, onClose, currentCity, user, o
   const [deleteError, setDeleteError] = useState('');
   const [deleteLoading, setDeleteLoading] = useState(false);
   const [accountDeleted, setAccountDeleted] = useState(false);
+  const [savedPlaces, setSavedPlaces] = useState<SavedPlaceItem[]>([]);
+  const [savedRoutes, setSavedRoutes] = useState<SavedPlaceItem[]>([]);
+
+  useEffect(() => {
+    if (isOpen) {
+      setSavedPlaces(getSavedPlaces());
+      setSavedRoutes(getSavedRoutes());
+    }
+  }, [isOpen, activeTab]);
+
+  useEffect(() => {
+    const handleSavedChange = () => setSavedPlaces(getSavedPlaces());
+    const handleRoutesChange = () => setSavedRoutes(getSavedRoutes());
+    window.addEventListener('saved-places-changed', handleSavedChange);
+    window.addEventListener('saved-routes-changed', handleRoutesChange);
+    return () => {
+      window.removeEventListener('saved-places-changed', handleSavedChange);
+      window.removeEventListener('saved-routes-changed', handleRoutesChange);
+    };
+  }, []);
 
   // Cargar datos automáticamente al abrir el modal
   useEffect(() => {
@@ -197,13 +253,13 @@ export default function UserProfileLogin({ isOpen, onClose, currentCity, user, o
                   onClick={() => setActiveTab('routes')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'routes' ? 'bg-[#fbbf24] text-black' : 'bg-neutral-800 text-neutral-400 hover:text-white'}`}
                 >
-                  {t('Mis Rutas')}
+                  {t('Mis Rutas')}{savedRoutes.length > 0 && ` (${savedRoutes.length})`}
                 </button>
                 <button 
                   onClick={() => setActiveTab('saved')}
                   className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${activeTab === 'saved' ? 'bg-[#fbbf24] text-black' : 'bg-neutral-800 text-neutral-400 hover:text-white'}`}
                 >
-                  {t('Guardados')}
+                  {t('Guardados')}{savedPlaces.length > 0 && ` (${savedPlaces.length})`}
                 </button>
               </div>
             </div>
@@ -330,25 +386,200 @@ export default function UserProfileLogin({ isOpen, onClose, currentCity, user, o
 
             {/* CONTENIDO DE LA PESTAÑA RUTAS */}
             {activeTab === 'routes' && (
-              <div className="bg-neutral-900/60 border border-neutral-800/80 p-5 rounded-2xl text-center space-y-3">
-                <MapPin className="mx-auto text-amber-400" size={32} />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white">{t('Mis Rutas en {city}', { city: t(currentCity || 'Colombia') })}</h3>
-                <p className="text-xs text-neutral-400">{t('Aquí aparecerán todos los itinerarios y trayectos que guardes durante tus viajes.')}</p>
-                <div className="p-4 bg-neutral-900 rounded-xl border border-neutral-800 text-xs text-neutral-500">
-                  {t('Aún no tienes rutas guardadas. ¡Explora el mapa y crea la primera!')}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Navigation className="text-[#fbbf24]" size={18} />
+                    <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
+                      {t('Mi Ruta')} {currentCity ? `· ${currentCity}` : ''}
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                    {savedRoutes.length} {savedRoutes.length === 1 ? t('parada') : t('paradas')}
+                  </span>
                 </div>
+
+                {savedRoutes.length === 0 ? (
+                  <div className="bg-neutral-900/60 border border-neutral-800/80 p-6 rounded-2xl text-center space-y-2">
+                    <Navigation className="mx-auto text-amber-400/40" size={32} />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
+                      {t('Aún no tienes rutas guardadas.')}
+                    </h4>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed">
+                      {t('Encuentra lugares en el mapa o en las categorías y pulsa "Mi Ruta" para armar tu itinerario.')}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    <div className="space-y-2 max-h-[38vh] overflow-y-auto pr-1">
+                      {savedRoutes.map((stop, index) => {
+                        const queryMaps = encodeURIComponent(`${stop.title}, ${stop.city || 'Colombia'}`);
+                        const dirUrl = `https://www.google.com/maps/dir/?api=1&destination=${queryMaps}`;
+
+                        return (
+                          <div
+                            key={stop.id}
+                            className="flex items-center gap-3 p-3 bg-neutral-900/90 rounded-2xl border border-neutral-800 hover:border-neutral-700 transition-all"
+                          >
+                            <div className="w-6 h-6 rounded-full bg-[#fbbf24] text-slate-950 font-black text-xs flex items-center justify-center shrink-0 shadow-sm">
+                              {index + 1}
+                            </div>
+
+                            {stop.image && (
+                              <img
+                                src={stop.image}
+                                alt={stop.title}
+                                className="w-12 h-12 rounded-xl object-cover shrink-0 border border-neutral-800"
+                              />
+                            )}
+
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center gap-1.5">
+                                <span className="text-[9px] font-black uppercase text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full truncate">
+                                  {stop.category || t('Parada')}
+                                </span>
+                                {stop.city && (
+                                  <span className="text-[10px] text-neutral-400 font-bold uppercase truncate">
+                                    {stop.city}
+                                  </span>
+                                )}
+                              </div>
+                              <h4 className="text-xs font-black text-white uppercase tracking-tight truncate mt-1">
+                                {stop.title}
+                              </h4>
+                            </div>
+
+                            <div className="flex items-center gap-1.5 shrink-0">
+                              <a
+                                href={dirUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="p-2 rounded-xl bg-neutral-800 hover:bg-emerald-600 hover:text-white text-neutral-300 transition-colors cursor-pointer"
+                                title={t('Cómo llegar')}
+                              >
+                                <Navigation size={14} />
+                              </a>
+                              <button
+                                type="button"
+                                onClick={() => removeSavedRoute(stop.id)}
+                                className="p-2 rounded-xl bg-neutral-800 hover:bg-red-950/80 hover:text-red-400 text-neutral-400 transition-colors cursor-pointer"
+                                title={t('Quitar de la ruta')}
+                              >
+                                <Trash2 size={14} />
+                              </button>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    <a
+                      href={generateFullRouteUrl(savedRoutes)}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500 to-[#fbbf24] hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black text-xs uppercase tracking-wider rounded-xl flex items-center justify-center gap-2 shadow-md transition-all active:scale-95 cursor-pointer mt-2"
+                    >
+                      <Navigation size={14} className="fill-slate-950" />
+                      <span>{t('Abrir Ruta en Google Maps ({count} paradas)', { count: savedRoutes.length })}</span>
+                    </a>
+                  </>
+                )}
               </div>
             )}
 
             {/* CONTENIDO DE LA PESTAÑA GUARDADOS */}
             {activeTab === 'saved' && (
-              <div className="bg-neutral-900/60 border border-neutral-800/80 p-5 rounded-2xl text-center space-y-3">
-                <Bookmark className="mx-auto text-amber-400" size={32} />
-                <h3 className="text-sm font-bold uppercase tracking-wider text-white">{t('Lugares Favoritos')}</h3>
-                <p className="text-xs text-neutral-400">{t('Accede rápidamente a los sitios, hoteles y atracciones que hayas marcado con favorito.')}</p>
-                <div className="p-4 bg-neutral-900 rounded-xl border border-neutral-800 text-xs text-neutral-500">
-                  {t('No tienes lugares guardados todavía.')}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b border-neutral-800 pb-3">
+                  <div className="flex items-center gap-2">
+                    <Bookmark className="text-[#fbbf24]" size={18} />
+                    <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-white">
+                      {t('Lugares Guardados')}
+                    </h3>
+                  </div>
+                  <span className="text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/20">
+                    {savedPlaces.length} {savedPlaces.length === 1 ? t('lugar') : t('lugares')}
+                  </span>
                 </div>
+
+                {savedPlaces.length === 0 ? (
+                  <div className="bg-neutral-900/60 border border-neutral-800/80 p-6 rounded-2xl text-center space-y-2">
+                    <Bookmark className="mx-auto text-amber-400/40" size={32} />
+                    <h4 className="text-xs font-bold uppercase tracking-wider text-neutral-300">
+                      {t('No tienes lugares guardados todavía.')}
+                    </h4>
+                    <p className="text-[11px] text-neutral-400 leading-relaxed">
+                      {t('Explora destinos, hoteles o restaurantes y pulsa "Guardar" para tenerlos a mano aquí.')}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="space-y-2 max-h-[44vh] overflow-y-auto pr-1">
+                    {savedPlaces.map((place) => {
+                      const queryMaps = encodeURIComponent(`${place.title}, ${place.city || 'Colombia'}`);
+                      const mapUrl = place.link || `https://www.google.com/maps/search/?api=1&query=${queryMaps}`;
+
+                      return (
+                        <div
+                          key={place.id}
+                          className="flex items-center gap-3 p-3 bg-neutral-900/90 rounded-2xl border border-neutral-800 hover:border-neutral-700 transition-all group"
+                        >
+                          {place.image ? (
+                            <img
+                              src={place.image}
+                              alt={place.title}
+                              className="w-12 h-12 rounded-xl object-cover shrink-0 border border-neutral-800"
+                            />
+                          ) : (
+                            <div className="w-12 h-12 rounded-xl bg-neutral-800 flex items-center justify-center shrink-0 text-amber-400">
+                              <Bookmark size={18} />
+                            </div>
+                          )}
+
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center gap-1.5">
+                              <span className="text-[9px] font-black uppercase text-amber-400 bg-amber-500/15 px-2 py-0.5 rounded-full truncate">
+                                {place.category || t('Destino')}
+                              </span>
+                              {place.city && (
+                                <span className="text-[10px] text-neutral-400 font-bold uppercase truncate">
+                                  {place.city}
+                                </span>
+                              )}
+                            </div>
+                            <h4 className="text-xs font-black text-white uppercase tracking-tight truncate mt-1">
+                              {place.title}
+                            </h4>
+                            {place.description && (
+                              <p className="text-[10px] text-neutral-400 truncate mt-0.5">
+                                {place.description}
+                              </p>
+                            )}
+                          </div>
+
+                          <div className="flex items-center gap-1.5 shrink-0">
+                            <a
+                              href={mapUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="p-2 rounded-xl bg-neutral-800 hover:bg-[#fbbf24] hover:text-black text-neutral-300 transition-colors cursor-pointer"
+                              title={t('Ver en mapa')}
+                            >
+                              <ExternalLink size={14} />
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => removeSavedPlace(place.id)}
+                              className="p-2 rounded-xl bg-neutral-800 hover:bg-red-950/80 hover:text-red-400 text-neutral-400 transition-colors cursor-pointer"
+                              title={t('Quitar de guardados')}
+                            >
+                              <Trash2 size={14} />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
             )}
 

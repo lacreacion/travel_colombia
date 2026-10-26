@@ -15,6 +15,12 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { SubcategoryPlace } from '@/data/interactivePlacesData';
+import {
+  isPlaceSaved,
+  isPlaceInRoute,
+  toggleSavedPlace,
+  toggleSavedRoute,
+} from '@/lib/savedPlaces';
 
 interface SubcategoryPlaceModalProps {
   isOpen: boolean;
@@ -36,6 +42,65 @@ export default function SubcategoryPlaceModal({
   const [isSaved, setIsSaved] = useState(false);
   const [isInRoute, setIsInRoute] = useState(false);
   const [showTransportMenu, setShowTransportMenu] = useState(false);
+
+  // Sincronizar estado específico de este lugar
+  useEffect(() => {
+    if (selectedPlace) {
+      setIsSaved(isPlaceSaved(selectedPlace.id));
+      setIsInRoute(isPlaceInRoute(selectedPlace.id));
+    } else {
+      setIsSaved(false);
+      setIsInRoute(false);
+    }
+  }, [selectedPlace]);
+
+  // Escuchar eventos globales de cambios en guardados / rutas
+  useEffect(() => {
+    const handleSavedChange = () => {
+      if (selectedPlace) {
+        setIsSaved(isPlaceSaved(selectedPlace.id));
+      }
+    };
+    const handleRoutesChange = () => {
+      if (selectedPlace) {
+        setIsInRoute(isPlaceInRoute(selectedPlace.id));
+      }
+    };
+    window.addEventListener('saved-places-changed', handleSavedChange);
+    window.addEventListener('saved-routes-changed', handleRoutesChange);
+    return () => {
+      window.removeEventListener('saved-places-changed', handleSavedChange);
+      window.removeEventListener('saved-routes-changed', handleRoutesChange);
+    };
+  }, [selectedPlace]);
+
+  const handleToggleSave = () => {
+    if (!selectedPlace) return;
+    const newState = toggleSavedPlace({
+      id: selectedPlace.id,
+      title: selectedPlace.nombre,
+      category: subcategoria,
+      city: ciudad,
+      image: selectedPlace.imagenes[0],
+      description: selectedPlace.descripcionCorta,
+      address: `${selectedPlace.nombre}, ${ciudad}`,
+    });
+    setIsSaved(newState);
+  };
+
+  const handleToggleRoute = () => {
+    if (!selectedPlace) return;
+    const newState = toggleSavedRoute({
+      id: selectedPlace.id,
+      title: selectedPlace.nombre,
+      category: subcategoria,
+      city: ciudad,
+      image: selectedPlace.imagenes[0],
+      description: selectedPlace.descripcionCorta,
+      address: `${selectedPlace.nombre}, ${ciudad}`,
+    });
+    setIsInRoute(newState);
+  };
 
   // Reset al abrir o cambiar de lugar
   useEffect(() => {
@@ -142,8 +207,20 @@ export default function SubcategoryPlaceModal({
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         loading="lazy"
                       />
-                      <div className="absolute top-3 right-3 bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-wider">
-                        {place.subcategoria}
+                      <div className="absolute top-3 right-3 flex items-center gap-1.5">
+                        {isPlaceSaved(place.id) && (
+                          <span className="bg-[#0f172a]/85 text-[#ffee00] p-1.5 rounded-full backdrop-blur-md shadow-sm" title="Lugar guardado">
+                            <Bookmark className="w-3.5 h-3.5 fill-[#ffee00]" />
+                          </span>
+                        )}
+                        {isPlaceInRoute(place.id) && (
+                          <span className="bg-amber-500 text-slate-950 p-1.5 rounded-full backdrop-blur-md shadow-sm" title="En tu ruta">
+                            <Navigation className="w-3.5 h-3.5 fill-slate-950" />
+                          </span>
+                        )}
+                        <span className="bg-black/60 backdrop-blur-md px-2.5 py-1 rounded-full text-[10px] font-bold text-white uppercase tracking-wider">
+                          {place.subcategoria}
+                        </span>
                       </div>
                     </div>
 
@@ -246,7 +323,7 @@ export default function SubcategoryPlaceModal({
                   
                   {/* 1. GUARDAR (#0f172a, texto blanco, icono bookmark) */}
                   <button
-                    onClick={() => setIsSaved(!isSaved)}
+                    onClick={handleToggleSave}
                     className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-2 sm:px-3 rounded-xl bg-[#0f172a] hover:bg-slate-800 text-white text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
                   >
                     <Bookmark className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isSaved ? 'fill-yellow-400 text-yellow-400' : 'text-white'}`} />
@@ -255,7 +332,7 @@ export default function SubcategoryPlaceModal({
 
                   {/* 2. MI RUTA (#eab308, texto negro, icono avión de papel/navegación) */}
                   <button
-                    onClick={() => setIsInRoute(!isInRoute)}
+                    onClick={handleToggleRoute}
                     className="flex items-center justify-center gap-1.5 sm:gap-2 py-2.5 sm:py-3 px-2 sm:px-3 rounded-xl bg-[#eab308] hover:bg-yellow-400 text-slate-950 text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-md transition-all active:scale-95 cursor-pointer"
                   >
                     <Navigation className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${isInRoute ? 'fill-slate-950 text-slate-950' : 'text-slate-950'}`} />

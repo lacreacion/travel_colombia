@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { FilterBusinessItem } from '@/data/interactivePlacesData';
 import CommentsModal from './CommentsModal';
+import { isPlaceSaved, toggleSavedPlace } from '@/lib/savedPlaces';
 
 interface FilterResultCardProps {
   item: FilterBusinessItem;
@@ -24,9 +25,21 @@ interface FilterResultCardProps {
 
 export default function FilterResultCard({ item }: FilterResultCardProps) {
   const [currentImgIdx, setCurrentImgIdx] = useState(0);
-  const [isSaved, setIsSaved] = useState(false);
+  const [isSaved, setIsSaved] = useState(() => isPlaceSaved(item.id));
   const [showTransportMenu, setShowTransportMenu] = useState(false);
   const [showCommentsModal, setShowCommentsModal] = useState(false);
+
+  useEffect(() => {
+    setIsSaved(isPlaceSaved(item.id));
+  }, [item.id]);
+
+  useEffect(() => {
+    const handleSavedChange = () => {
+      setIsSaved(isPlaceSaved(item.id));
+    };
+    window.addEventListener('saved-places-changed', handleSavedChange);
+    return () => window.removeEventListener('saved-places-changed', handleSavedChange);
+  }, [item.id]);
 
   const handleNextImg = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -40,7 +53,16 @@ export default function FilterResultCard({ item }: FilterResultCardProps) {
 
   const handleToggleSave = (e: React.MouseEvent) => {
     e.stopPropagation();
-    setIsSaved(!isSaved);
+    const newState = toggleSavedPlace({
+      id: item.id,
+      title: item.name,
+      category: item.hotelType || item.placeType || item.coolType || (item.category === 'restaurantes' ? 'Restaurante' : 'Lugar'),
+      city: item.city,
+      image: item.images[0],
+      description: item.address,
+      link: item.link,
+    });
+    setIsSaved(newState);
   };
 
   const queryMaps = encodeURIComponent(`${item.name}, ${item.city}, Colombia`);

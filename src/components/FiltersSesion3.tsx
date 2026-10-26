@@ -5,6 +5,12 @@ import { SiFacebook, SiInstagram } from 'react-icons/si';
 import { useLanguage } from './LanguageProvider';
 import RouteMapPreview, { ROUTE_ORIGIN, type RouteCoordinate, type RouteState } from './RouteMapPreview';
 import { CIUDADES_COLOMBIA } from '@/data/ciudades';
+import {
+  isPlaceSaved,
+  isPlaceInRoute,
+  toggleSavedPlace,
+  toggleSavedRoute,
+} from '@/lib/savedPlaces';
 
 interface BusinessExample {
   name: string;
@@ -89,6 +95,49 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
   const [activeAction, setActiveAction] = useState<'save' | 'route' | 'social' | 'transport' | null>(null);
   const [saved, setSaved] = useState(false);
   const [routeSaved, setRouteSaved] = useState(false);
+  const currentBusinessId = `business-${selectedCity}-${selectedBusiness.name}`;
+
+  useEffect(() => {
+    setSaved(isPlaceSaved(currentBusinessId));
+    setRouteSaved(isPlaceInRoute(currentBusinessId));
+  }, [currentBusinessId]);
+
+  useEffect(() => {
+    const handleSaved = () => setSaved(isPlaceSaved(currentBusinessId));
+    const handleRoutes = () => setRouteSaved(isPlaceInRoute(currentBusinessId));
+    window.addEventListener('saved-places-changed', handleSaved);
+    window.addEventListener('saved-routes-changed', handleRoutes);
+    return () => {
+      window.removeEventListener('saved-places-changed', handleSaved);
+      window.removeEventListener('saved-routes-changed', handleRoutes);
+    };
+  }, [currentBusinessId]);
+
+  const handleToggleBusinessSave = () => {
+    const newState = toggleSavedPlace({
+      id: currentBusinessId,
+      title: selectedBusiness.name,
+      category: selectedBusiness.type,
+      city: selectedCity,
+      description: selectedBusiness.description,
+      address: `${selectedBusiness.name}, ${selectedCity}`,
+    });
+    setSaved(newState);
+    setActiveAction('save');
+  };
+
+  const handleToggleBusinessRoute = () => {
+    const newState = toggleSavedRoute({
+      id: currentBusinessId,
+      title: selectedBusiness.name,
+      category: selectedBusiness.type,
+      city: selectedCity,
+      description: selectedBusiness.description,
+      address: `${selectedBusiness.name}, ${selectedCity}`,
+    });
+    setRouteSaved(newState);
+    setActiveAction('route');
+  };
   const businessPickerRef = useRef<HTMLDivElement>(null);
   const nearbyBusinesses = BUSINESS_EXAMPLES[selectedCity] || BUSINESS_EXAMPLES["Bogotá"];
 
@@ -323,10 +372,7 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
 
                   <div className="grid grid-cols-2 gap-2">
                     <button
-                      onClick={() => {
-                        setSaved(!saved);
-                        setActiveAction('save');
-                      }}
+                      onClick={handleToggleBusinessSave}
                       className="flex items-center justify-center gap-2 rounded-2xl border border-[#0057a4] bg-[#0057a4] text-white px-3 py-3 text-[10px] font-black uppercase tracking-wide hover:bg-[#004b8d] hover:shadow-[0_10px_20px_rgba(0,87,164,0.35)] transition-all duration-200 cursor-pointer transform hover:-translate-y-0.5"
                     >
                       <Heart className={`w-3.5 h-3.5 ${saved ? 'fill-current text-[#f3c623]' : ''}`} />
@@ -334,10 +380,7 @@ export default function FiltersSesion3({ radius, setRadius, selectedCity, onCity
                     </button>
 
                     <button
-                      onClick={() => {
-                        setRouteSaved(!routeSaved);
-                        setActiveAction('route');
-                      }}
+                      onClick={handleToggleBusinessRoute}
                       className="flex items-center justify-center gap-2 rounded-2xl border border-[#f3c623] bg-[#f3c623] text-slate-900 px-3 py-3 text-[10px] font-black uppercase tracking-wide hover:bg-[#e4b914] hover:shadow-[0_10px_20px_rgba(243,198,35,0.35)] transition-all duration-200 cursor-pointer transform hover:-translate-y-0.5"
                     >
                       <Navigation className="w-3.5 h-3.5" />

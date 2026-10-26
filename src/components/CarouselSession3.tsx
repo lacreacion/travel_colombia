@@ -8,46 +8,16 @@ import {
   type LugarExplorador,
   type SubcategoriaExplorador,
 } from '@/data/explorador';
-
-interface SavedPlaceItem {
-  id: string;
-  title: string;
-  category: string;
-  city: string;
-  image?: string;
-}
+import {
+  getSavedPlaces,
+  getSavedRoutes,
+  toggleSavedPlace,
+  toggleSavedRoute,
+  type SavedPlaceItem,
+} from '@/lib/savedPlaces';
 
 interface Props {
   selectedCity: string;
-}
-
-const SAVED_KEY = 'travel_colombia_saved';
-const ROUTE_KEY = 'travel_colombia_route';
-
-function readIds(key: string): string[] {
-  if (typeof window === 'undefined') return [];
-  try {
-    const parsed: SavedPlaceItem[] = JSON.parse(localStorage.getItem(key) || '[]');
-    return Array.isArray(parsed) ? parsed.map((item) => item.id) : [];
-  } catch {
-    return [];
-  }
-}
-
-function toggleInList(key: string, item: SavedPlaceItem): string[] {
-  const current: SavedPlaceItem[] = (() => {
-    try {
-      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
-      return Array.isArray(parsed) ? parsed : [];
-    } catch {
-      return [];
-    }
-  })();
-  const index = current.findIndex((entry) => entry.id === item.id);
-  if (index > -1) current.splice(index, 1);
-  else current.push(item);
-  localStorage.setItem(key, JSON.stringify(current));
-  return current.map((entry) => entry.id);
 }
 
 export default function CarouselSession3({ selectedCity }: Props) {
@@ -57,9 +27,24 @@ export default function CarouselSession3({ selectedCity }: Props) {
   const [lugarActivo, setLugarActivo] = useState<LugarExplorador | null>(null);
   const [imagenIndex, setImagenIndex] = useState(0);
   const [transporteAbierto, setTransporteAbierto] = useState(false);
-  const [guardados, setGuardados] = useState<string[]>(() => readIds(SAVED_KEY));
-  const [enRuta, setEnRuta] = useState<string[]>(() => readIds(ROUTE_KEY));
+  const [guardados, setGuardados] = useState<string[]>(() => getSavedPlaces().map((p) => p.id));
+  const [enRuta, setEnRuta] = useState<string[]>(() => getSavedRoutes().map((p) => p.id));
   const [ciudadAnterior, setCiudadAnterior] = useState(selectedCity);
+
+  useEffect(() => {
+    const handleSavedChange = () => {
+      setGuardados(getSavedPlaces().map((p) => p.id));
+    };
+    const handleRoutesChange = () => {
+      setEnRuta(getSavedRoutes().map((p) => p.id));
+    };
+    window.addEventListener('saved-places-changed', handleSavedChange);
+    window.addEventListener('saved-routes-changed', handleRoutesChange);
+    return () => {
+      window.removeEventListener('saved-places-changed', handleSavedChange);
+      window.removeEventListener('saved-routes-changed', handleRoutesChange);
+    };
+  }, []);
 
   if (ciudadAnterior !== selectedCity) {
     setCiudadAnterior(selectedCity);
@@ -117,11 +102,13 @@ export default function CarouselSession3({ selectedCity }: Props) {
   });
 
   const toggleGuardar = (lugar: LugarExplorador, categoria: string) => {
-    setGuardados(toggleInList(SAVED_KEY, buildItem(lugar, categoria)));
+    toggleSavedPlace(buildItem(lugar, categoria));
+    setGuardados(getSavedPlaces().map((p) => p.id));
   };
 
   const toggleRuta = (lugar: LugarExplorador, categoria: string) => {
-    setEnRuta(toggleInList(ROUTE_KEY, buildItem(lugar, categoria)));
+    toggleSavedRoute(buildItem(lugar, categoria));
+    setEnRuta(getSavedRoutes().map((p) => p.id));
   };
 
   const queryMaps = lugarActivo
